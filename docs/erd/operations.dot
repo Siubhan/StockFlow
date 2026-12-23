@@ -1,0 +1,24 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="#f8fafc", pad=0.25, nodesep=0.45, ranksep=0.9, fontname="Arial"];
+  node [shape=plain, fontname="Arial", fontsize=11];
+  edge [color="#64748b", fontname="Arial", fontsize=10, arrowsize=0.72];
+  actor [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>actor</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ login</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">display_name, password_hash</TD></TR></TABLE>>];
+  document [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>document</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">kind, number, status</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK warehouse_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK target_warehouse_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK created_by, created_at</TD></TR></TABLE>>];
+  location [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>location</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK warehouse_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">code, kind</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK/UQ transfer_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK count_document_id (nullable)</TD></TR></TABLE>>];
+  command [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>command</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK actor_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">operation, request_key</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">request_digest, response</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ actor + operation + key</TD></TR></TABLE>>];
+  stock_operation [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>stock_operation</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK/UQ command_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK document_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK actor_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">kind, occurred_at, reason</TD></TR></TABLE>>];
+  document_event [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>document_event</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK document_id, command_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">before_status, after_status</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">reason, created_at</TD></TR></TABLE>>];
+  count_line [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>count_line</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK document_id, balance_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">expected_qty, counted_qty</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK counted_by, counted_at</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ document + balance</TD></TR></TABLE>>];
+  stock_balance [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>stock_balance</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK location_id + layer_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">condition, qty, reserved_qty</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ location + layer + condition</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">CHECK 0 ≤ reserved ≤ qty</TD></TR></TABLE>>];
+  command -> actor [label="1"];
+  stock_operation -> command [label="1"];
+  stock_operation -> actor [label="1"];
+  stock_operation -> document [label="0..1"];
+  document_event -> command [label="1"];
+  document_event -> document [label="1"];
+  count_line -> document [label="1"];
+  count_line -> stock_balance [label="1"];
+  count_line -> actor [label="0..1 counter"];
+  location -> document [label="0..1 count / transfer"];
+  stock_balance -> location [label="1"];
+}

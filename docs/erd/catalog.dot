@@ -1,0 +1,25 @@
+digraph G {
+  graph [rankdir=LR, bgcolor="#f8fafc", pad=0.25, nodesep=0.45, ranksep=0.9, fontname="Arial"];
+  node [shape=plain, fontname="Arial", fontsize=11];
+  edge [color="#64748b", fontname="Arial", fontsize=10, arrowsize=0.72];
+  warehouse [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>warehouse</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">name, time_zone</TD></TR></TABLE>>];
+  location [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>location</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK warehouse_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">code, kind</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK/UQ transfer_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK count_document_id (nullable)</TD></TR></TABLE>>];
+  sku [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>sku</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">name, unit, expiry_required</TD></TR></TABLE>>];
+  lot [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>lot</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK sku_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ sku_id + code</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">expiry_on</TD></TR></TABLE>>];
+  actor [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>actor</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ login</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">display_name, password_hash</TD></TR></TABLE>>];
+  actor_grant [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>actor_grant</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK/FK actor_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK/FK warehouse_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK role</TD></TR></TABLE>>];
+  document [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>document</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">kind, number, status</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK warehouse_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK target_warehouse_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK created_by, created_at</TD></TR></TABLE>>];
+  document_line [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>document_line</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK document_id, sku_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">line_no, quantity</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">UQ document_id + line_no</TD></TR></TABLE>>];
+  receipt_layer [label=<<TABLE BORDER="1" COLOR="#aabccc" CELLBORDER="0" CELLSPACING="0" CELLPADDING="7"><TR><TD BGCOLOR="#184567"><FONT COLOR="#ffffff"><B>receipt_layer</B></FONT></TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">PK id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK receipt_line_id (nullable)</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">FK lot_id</TD></TR><TR><TD ALIGN="LEFT" BGCOLOR="#ffffff">received_at</TD></TR></TABLE>>];
+  location -> warehouse [label="0..1"];
+  location -> document [label="0..1 transfer / count"];
+  lot -> sku [label="1"];
+  actor_grant -> actor [label="1"];
+  actor_grant -> warehouse [label="1"];
+  document -> warehouse [label="1 source; 0..1 target"];
+  document -> actor [label="1"];
+  document_line -> document [label="1"];
+  document_line -> sku [label="1"];
+  receipt_layer -> lot [label="1"];
+  receipt_layer -> document_line [label="0..1"];
+}
