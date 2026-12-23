@@ -19,6 +19,7 @@ def db():
         admin.execute(sql.SQL("create schema {}").format(sql.Identifier(schema)))
     def connect():
         return psycopg.connect(URL,autocommit=True,options=f"-c search_path={schema}",row_factory=dict_row)
+    connect.dsn=psycopg.conninfo.make_conninfo(URL,options=f"-c search_path={schema}")
     try:
         with connect() as c:
             c.execute(SCHEMA_SQL.read_text())

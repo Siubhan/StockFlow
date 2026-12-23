@@ -26,6 +26,7 @@ StockFlow разделяет физические запасы, резервы �
 - [Правила складского учёта](docs/inventory-rules.md)
 - [BPMN AS-IS и TO-BE](docs/bpmn/README.md)
 - [ERD и словарь данных](docs/erd/README.md)
+- [HTTP API / OpenAPI](docs/api/README.md)
 
 ## Этапы
 
