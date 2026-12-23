@@ -52,7 +52,8 @@ CREATE TABLE document_line (
     line_no integer NOT NULL CHECK (line_no > 0),
     sku_id bigint NOT NULL REFERENCES sku,
     quantity bigint NOT NULL CHECK (quantity > 0),
-    UNIQUE(document_id, line_no)
+    UNIQUE(document_id, line_no),
+    UNIQUE(document_id, sku_id)
 );
 CREATE TABLE location (
     id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,

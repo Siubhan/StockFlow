@@ -10,7 +10,7 @@ TABLES={
 'actor': ('PK id','UQ login','display_name, password_hash'),
 'actor_grant': ('PK/FK actor_id','PK/FK warehouse_id','PK role'),
 'document': ('PK id','kind, number, status','FK warehouse_id','FK target_warehouse_id (nullable)','FK created_by, created_at'),
-'document_line': ('PK id','FK document_id, sku_id','line_no, quantity','UQ document_id + line_no'),
+'document_line': ('PK id','FK document_id, sku_id','line_no, quantity','UQ document_id + line_no','UQ document_id + sku_id'),
 'location': ('PK id','FK warehouse_id (nullable)','code, kind','FK/UQ transfer_id (nullable)','FK count_document_id (nullable)'),
 'receipt_layer': ('PK id','FK receipt_line_id (nullable)','FK lot_id','received_at'),
 'stock_balance': ('PK id','FK location_id + layer_id','condition, qty, reserved_qty','UQ location + layer + condition','CHECK 0 ≤ reserved ≤ qty'),
