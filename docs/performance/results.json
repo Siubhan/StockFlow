@@ -1,0 +1,51 @@
+{
+  "postgresql": "17.12",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "logical_cpus": 9,
+  "dataset": {
+    "warehouses": 10,
+    "skus": 5000,
+    "balances": 100000,
+    "postings": 1000000
+  },
+  "notes": "Local synthetic data, warm cache; each measured client reuses one PostgreSQL connection. Time includes server execution and client round trip, not HTTP/auth.",
+  "reservation_lookup": {
+    "with_index": "Execution Time: 0.130 ms",
+    "without_index": "Execution Time: 0.265 ms",
+    "index": "balance_layer_location_available_idx"
+  },
+  "posting_history": {
+    "with_index": "Execution Time: 0.013 ms",
+    "without_index": "Execution Time: 17.671 ms",
+    "index": "posting_balance_idx"
+  },
+  "reservation_update": {
+    "with_index": "Execution Time: 5.837 ms",
+    "without_index": "Execution Time: 4.680 ms",
+    "index_bytes": 5070848,
+    "note": "1000 rows, synthetic update rolled back; single plans, order/cache/heap version effects remain."
+  },
+  "read": {
+    "count": 200,
+    "median_ms": 2.209,
+    "p95_ms": 6.881,
+    "max_ms": 12.224
+  },
+  "reserve": {
+    "count": 100,
+    "median_ms": 104.821,
+    "p95_ms": 133.392,
+    "max_ms": 148.471
+  },
+  "lock_wait_sample": {
+    "polls": 49,
+    "active_client_samples": 437,
+    "lock_wait_samples": 374,
+    "approximate_share_percent": 85.58
+  },
+  "reconciliation": {
+    "physical_discrepancy": 0,
+    "reservation_discrepancy": 0,
+    "allocation_discrepancy": 0
+  }
+}

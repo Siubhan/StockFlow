@@ -1,0 +1,18 @@
+Gather Merge  (cost=13561.40..13562.33 rows=8 width=16) (actual time=16.017..17.656 rows=10 loops=1)
+  Workers Planned: 2
+  Workers Launched: 2
+  Buffers: shared hit=7429
+  ->  Sort  (cost=12561.37..12561.38 rows=4 width=16) (actual time=14.263..14.264 rows=3 loops=3)
+        Sort Key: id
+        Sort Method: quicksort  Memory: 25kB
+        Buffers: shared hit=7429
+        Worker 0:  Sort Method: quicksort  Memory: 25kB
+        Worker 1:  Sort Method: quicksort  Memory: 25kB
+        ->  Parallel Seq Scan on stock_posting  (cost=0.00..12561.33 rows=4 width=16) (actual time=3.003..14.228 rows=3 loops=3)
+              Filter: (balance_id = 55555)
+              Rows Removed by Filter: 333330
+              Buffers: shared hit=7353
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.078 ms
+Execution Time: 17.671 ms

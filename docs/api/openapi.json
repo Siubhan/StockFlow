@@ -166,6 +166,54 @@
         }
       }
     },
+    "/api/stock/{balance_id}/allocations": {
+      "get": {
+        "summary": "Balance Allocations",
+        "operationId": "balance_allocations_api_stock__balance_id__allocations_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "balance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Balance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BalanceAllocation"
+                  },
+                  "title": "Response Balance Allocations Api Stock  Balance Id  Allocations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/documents": {
       "get": {
         "summary": "Documents",
@@ -1979,6 +2027,34 @@
         ],
         "title": "Allocation"
       },
+      "BalanceAllocation": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "quantity",
+          "document_id",
+          "number"
+        ],
+        "title": "BalanceAllocation"
+      },
       "BalanceResult": {
         "properties": {
           "balance_id": {
@@ -2017,6 +2093,14 @@
             "maxLength": 200,
             "minLength": 1,
             "title": "Reason"
+          },
+          "release_allocations": {
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Release Allocations"
           }
         },
         "additionalProperties": false,
@@ -2500,6 +2584,13 @@
             },
             "type": "array",
             "title": "Count Conflicts"
+          },
+          "reservation_history": {
+            "items": {
+              "$ref": "#/components/schemas/ReservationHistory"
+            },
+            "type": "array",
+            "title": "Reservation History"
           }
         },
         "type": "object",
@@ -3387,6 +3478,45 @@
           "closing_on_hand"
         ],
         "title": "Report"
+      },
+      "ReservationHistory": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "delta": {
+            "type": "integer",
+            "title": "Delta"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "occurred_at",
+          "kind",
+          "delta",
+          "sku_code",
+          "location_code"
+        ],
+        "title": "ReservationHistory"
       },
       "ReserveResult": {
         "properties": {

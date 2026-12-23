@@ -9,7 +9,7 @@ from fastapi import Depends, FastAPI, Header, HTTPException, Query, Request
 from fastapi.security import HTTPBasic, HTTPBasicCredentials
 from fastapi.responses import FileResponse, JSONResponse
 from .auth import verify_password,DUMMY
-from .contracts import (MODELS,RESULTS,Profile,Catalog,Stock,Page,DocumentListRow,Detail,Journal,Reconcile,Report)
+from .contracts import (MODELS,RESULTS,Profile,Catalog,Stock,Page,DocumentListRow,Detail,Journal,Reconcile,Report,BalanceAllocation)
 from .service import execute,DomainError
 from . import __version__
 
@@ -104,6 +104,14 @@ def create_app(database_url=None):
                 and (sku_code ilike %s or sku_name ilike %s or location_code ilike %s)
                 order by sku_code,location_code,expiry_on,received_at,balance_id offset %s limit %s""",(warehouse_id,term,term,term,offset,limit+1)).fetchall()
             return {"items":rows[:limit],"has_more":len(rows)>limit}
+    @app.get("/api/stock/{balance_id}/allocations",response_model=list[BalanceAllocation])
+    def balance_allocations(balance_id:int,user=Depends(auth)):
+        with db() as c:
+            p=c.execute("select warehouse_id from stock_position where balance_id=%s",(balance_id,)).fetchone()
+            if not p:raise HTTPException(404,"Остаток не найден")
+            allowed(user,p["warehouse_id"],("supervisor",))
+            return c.execute("""select a.id,a.quantity,dl.document_id,d.number from reservation_allocation a join document_line dl on dl.id=a.document_line_id
+               join document d on d.id=dl.document_id where a.balance_id=%s and a.quantity>0 order by a.id""",(balance_id,)).fetchall()
     @app.get("/api/documents",response_model=Page[DocumentListRow])
     def documents(warehouse_id:int,kind:str|None=None,status:str|None=None,offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),user=Depends(auth)):
         roles=allowed(user,warehouse_id)
@@ -155,7 +163,12 @@ def create_app(database_url=None):
                     join reservation_allocation a on a.balance_id=cl.balance_id and a.quantity>0
                     join document_line dl on dl.id=a.document_line_id join document doc on doc.id=dl.document_id
                     order by cl.balance_id,a.id""",(document_id,)).fetchall()
-            return {"document":d,"lines":ls,"allocations":al,"count_lines":cl,"events":events,"transit":transit,"count_conflicts":conflicts}
+            rh=c.execute("""select e.id,o.occurred_at,o.kind,e.delta,sp.sku_code,sp.location_code
+                from reservation_event e join stock_operation o on o.id=e.operation_id
+                 join reservation_allocation a on a.id=e.allocation_id join document_line dl on dl.id=a.document_line_id
+                 join stock_position sp on sp.balance_id=a.balance_id
+                where dl.document_id=%s order by e.id desc limit 100""",(document_id,)).fetchall()
+            return {"document":d,"lines":ls,"allocations":al,"count_lines":cl,"events":events,"transit":transit,"count_conflicts":conflicts,"reservation_history":rh}
     @app.get("/api/journal",response_model=Page[Journal])
     def journal(warehouse_id:int,offset:int=Query(0,ge=0),limit:int=Query(50,ge=1,le=100),user=Depends(auth)):
         allowed(user,warehouse_id,unrestricted)

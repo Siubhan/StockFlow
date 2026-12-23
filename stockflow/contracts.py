@@ -66,6 +66,7 @@ class CountClose(DocReason):
     release_allocations:list[Release]=Field(default_factory=list,max_length=100)
 class Block(Putaway):
     reason:Reason
+    release_allocations:list[Release]=Field(default_factory=list,max_length=100)
 MODELS={
 "create":Create,"receive":Receipt,"close_receipt":DocReason,"putaway":Putaway,"reserve":Document,
 "pick":Pick,"return":Pick,"ship":Alloc,"cancel":DocReason,"move":Move,"transfer_send":Alloc,
@@ -210,6 +211,18 @@ class Event(BaseModel):
     after_status:State
     reason:str
     created_at:datetime
+class ReservationHistory(BaseModel):
+    id:int
+    occurred_at:datetime
+    kind:str
+    delta:int
+    sku_code:str
+    location_code:str
+class BalanceAllocation(BaseModel):
+    id:int
+    quantity:int
+    document_id:int
+    number:str
 class Detail(BaseModel):
     document:Doc
     lines:list[DetailLine]
@@ -218,6 +231,7 @@ class Detail(BaseModel):
     events:list[Event]
     transit:list[Stock]
     count_conflicts:list[Conflict]=Field(default_factory=list)
+    reservation_history:list[ReservationHistory]=Field(default_factory=list)
 class Journal(BaseModel):
     id:int
     kind:str

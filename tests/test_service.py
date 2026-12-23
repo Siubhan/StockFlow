@@ -221,3 +221,32 @@ def test_physical_journal_append_only_and_sql_check(db):
         with pytest.raises(psycopg.Error):c.execute("update stock_balance set qty=-1 where id=%s",(bid,))
     assert scalar(db,"select sum(qty) from stock_balance")==10
     all_consistent(db)
+
+def test_block_reserved_requires_explicit_resolution(db):
+    _,bid=receive(db,10);d=doc(db,"ORDER",9);reserve(db,d)
+    a=alloc(db,d)[0]
+    with pytest.raises(DomainError,match="конфликтующие"):
+        do(db,4,"block",balance_id=bid,target_location_id=4,quantity=3,reason="Брак")
+    do(db,4,"block",balance_id=bid,target_location_id=4,quantity=3,reason="Брак",
+       release_allocations=[{"allocation_id":a["id"],"quantity":2}])
+    assert alloc(db,d)[0]["quantity"]==7
+    assert scalar(db,"select sum(blocked) from stock_position")==3
+    assert scalar(db,"select status from document where id=%s",(d,))=="WAITING"
+    all_consistent(db)
+
+def test_partial_receipt_close_with_shortage(db):
+    d,bid=receive(db,qty=7,planned=10)
+    assert scalar(db,"select status from document where id=%s",(d,))=="PARTIAL"
+    assert do(db,4,"close_receipt",document_id=d,reason="Недостача 3")["status"]=="COMPLETED"
+    assert scalar(db,"select sum(qty) from stock_balance")==7
+    all_consistent(db)
+
+def test_excess_requires_supervisor_and_reason(db):
+    d=doc(db,"RECEIPT",10)
+    payload=dict(document_id=d,line_id=line(db,d),location_id=1,quantity=11,lot_code="STD")
+    with pytest.raises(DomainError) as err:do(db,2,"receive",**payload)
+    assert err.value.status==403
+    with pytest.raises(DomainError):do(db,4,"receive",**payload)
+    assert do(db,4,"receive",**payload,reason="Разрешён излишек")["status"]=="COMPLETED"
+    assert scalar(db,"select sum(qty) from stock_balance")==11
+    all_consistent(db)

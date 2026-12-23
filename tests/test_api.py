@@ -49,12 +49,32 @@ def test_all_command_models_present():
         assert schema["paths"]["/api/commands/"+a]["post"]["requestBody"]["required"]
 
 def test_report_distinguishes_movement_from_sales(client,db):
-    from datetime import date
+    from datetime import datetime,timezone
     _,b=receive(db,10)
     d=doc(db,"MOVE",3)
     do(db,2,"move",document_id=d,line_id=line(db,d),balance_id=b,target_location_id=5,quantity=3)
-    today=date.today().isoformat()
+    today=datetime.now(timezone.utc).date().isoformat()
     r=client.get("/api/report",params={"warehouse_id":1,"sku_id":1,"date_from":today,"date_to":today},auth=("dispatcher","secret"))
     assert r.status_code==200,r.text
     assert float(r.json()["receipt"])==10 and float(r.json()["shipment"])==0
     assert float(r.json()["closing_on_hand"])==10
+
+def test_static_openapi_matches_runtime():
+    import json
+    from pathlib import Path
+    assert json.loads((Path(__file__).resolve().parents[1]/"docs/api/openapi.json").read_text())==create_app().openapi()
+
+def test_document_pagination_and_scope(client,db):
+    a=doc(db,"ORDER");b=doc(db,"ORDER");doc(db,"RECEIPT")
+    base={"warehouse_id":1,"kind":"ORDER","status":"DRAFT","limit":1}
+    r=client.get("/api/documents",params=base,auth=("dispatcher","secret")).json()
+    assert r["has_more"] and len(r["items"])==1
+    s=client.get("/api/documents",params={**base,"offset":1},auth=("dispatcher","secret")).json()
+    assert not s["has_more"] and {r["items"][0]["id"],s["items"][0]["id"]}=={a,b}
+    assert client.get("/api/documents",params=base,auth=("receiver","secret")).status_code==403
+
+def test_detect_projection_discrepancy(client,db):
+    _,bid=receive(db,10)
+    # Inject drift in the isolated test schema, not via a product API.
+    with db() as c:c.execute("update stock_balance set qty=qty+1 where id=%s",(bid,))
+    assert client.get("/api/reconcile",params={"warehouse_id":1},auth=("super","secret")).json()["physical"]==1

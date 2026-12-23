@@ -1,0 +1,10 @@
+Update on stock_balance  (cost=0.29..45.87 rows=0 width=0) (actual time=5.800..5.800 rows=0 loops=1)
+  Buffers: shared hit=14089 read=31 dirtied=62 written=26
+  WAL: records=5038 bytes=475100
+  ->  Index Scan using stock_balance_pkey on stock_balance  (cost=0.29..45.87 rows=959 width=14) (actual time=0.011..0.196 rows=1000 loops=1)
+        Index Cond: ((id >= 1000) AND (id <= 1999))
+        Buffers: shared hit=15
+Planning:
+  Buffers: shared hit=37
+Planning Time: 0.165 ms
+Execution Time: 5.837 ms

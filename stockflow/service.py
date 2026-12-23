@@ -227,7 +227,8 @@ def reserve(c,cmd,actor,b):
         remaining=ln["quantity"]-total(c,ln["id"],done_kind,-1)-allocated(c,ln["id"])
         need(remaining>=0,"Несогласованный резерв")
         candidates=c.execute("""select balance_id,available from stock_position where warehouse_id=%s
-             and sku_id=%s and available>0 order by expiry_on nulls last, received_at, balance_id""",
+             and sku_id=%s and condition='GOOD' and qty>0 and location_kind='STORAGE'
+             and count_document_id is null and available>0 order by expiry_on nulls last, received_at, balance_id""",
              (d["warehouse_id"],ln["sku_id"])).fetchall()
         for p in candidates:
             if remaining<=0:break
@@ -341,7 +342,7 @@ def count_record(c,cmd,actor,b):
     d=get_doc(c,b["document_id"],actor,("counter",),("COUNT",));open_doc(d,"OPEN")
     q=b["quantity"];need(type(q) is int and 0<=q<=10**12,"Некорректное количество",422)
     row=c.execute("""update count_line set counted_qty=%s,counted_by=%s,counted_at=now()
-      where document_id=%s and id=%s returning id""",(q,actor,d["id"],positive(b["count_line_id"]))).fetchone()
+      where document_id=%s and id=%s and (counted_by is null or counted_by=%s) returning id""",(q,actor,d["id"],positive(b["count_line_id"]),actor)).fetchone()
     need(row,"Строка пересчёта не найдена",404)
     return {"document_id":d["id"],"count_line_id":row["id"]}
 
@@ -413,13 +414,28 @@ def count_close(c,cmd,actor,b,cancelled=False):
 def block(c,cmd,actor,b,unblock=False):
     p=position(c,b["balance_id"]);wh=p["warehouse_id"];need(wh is not None,"Товар в пути")
     permission(c,actor,wh,("supervisor",));lock_warehouses(c,[wh]);p=position(c,b["balance_id"])
-    loc(c,p["location_id"],wh,("STORAGE","QUARANTINE","RECEIVING"))
+    loc(c,p["location_id"],wh,("STORAGE","QUARANTINE","RECEIVING") if unblock else ("STORAGE","QUARANTINE","RECEIVING","SHIPPING"))
     q=positive(b["quantity"]);reason=small_text(b["reason"],"причина изменения состояния")
-    need(p["condition"]==("BLOCKED" if unblock else "GOOD") and q<=p["qty"]-p["reserved_qty"],"Недостаточно свободного количества")
+    need(p["condition"]==("BLOCKED" if unblock else "GOOD") and q<=p["qty"],"Недостаточно количества")
     if unblock:need(not expired(c,p),"Партия просрочена")
     dst=loc(c,b["target_location_id"],wh,("STORAGE","RECEIVING") if unblock else ("QUARANTINE",))
     out=balance(c,dst["id"],p["layer_id"],"GOOD" if unblock else "BLOCKED")
     o=op(c,cmd,actor,"UNBLOCK" if unblock else "BLOCK",None,reason)
+    deficit=max(0,q-(p["qty"]-p["reserved_qty"]))
+    released=0;affected=set();seen=set()
+    for item in b.get("release_allocations",[]):
+        aid=positive(item["allocation_id"]);amount=positive(item["quantity"])
+        need(aid not in seen,"Повтор выделения",422);seen.add(aid)
+        a=one(c,"""select a.*,dl.document_id from reservation_allocation a join document_line dl
+           on dl.id=a.document_line_id where a.id=%s""",(aid,))
+        need(a["balance_id"]==p["balance_id"] and amount<=a["quantity"],"Выделение не относится к остатку")
+        released+=amount;need(released<=deficit,"Снимается больше резерва, чем требуется")
+        allocate(c,o,a["document_line_id"],p["balance_id"],-amount);affected.add(a["document_id"])
+    need(released==deficit,"Укажите конфликтующие резервы, которые нужно освободить")
+    for did in sorted(affected):
+        doc=one(c,"select * from document where id=%s for update",(did,))
+        state="IN_TRANSIT" if doc["kind"]=="TRANSFER" and any(total(c,z["id"],"TRANSFER_SEND",-1) for z in lines(c,doc)) else "WAITING"
+        transition(c,doc,cmd,state,"Блокировка товара: "+reason)
     post(c,o,p["balance_id"],-q);post(c,o,out,q)
     return {"balance_id":out}
 

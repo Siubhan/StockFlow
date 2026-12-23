@@ -82,11 +82,16 @@ function showStockAction(p,box){
  if(permitted("supervisor")&&p.condition==="BLOCKED")opts.push(["unblock",actions.unblock]);
  if(!opts.length){box.append($el("p","muted","Нет доступных действий для этой позиции"));return;}
  const picker=selectInput("Операция","action",opts),stage=$el("div");box.append(picker,stage);
- const build=()=>{const a=picker.querySelector("select").value,f=$el("form","");const dest=a==="putaway"?(p.condition==="GOOD"?["STORAGE"]:["QUARANTINE"]):a==="block"?["QUARANTINE"]:["STORAGE","RECEIVING"];
+ let generation=0;const build=async()=>{const version=++generation,a=picker.querySelector("select").value,f=$el("form","");const dest=a==="putaway"?(p.condition==="GOOD"?["STORAGE"]:["QUARANTINE"]):a==="block"?["QUARANTINE"]:["STORAGE","RECEIVING"];
  const fields=[selectInput("Куда","target_location_id",locationOpts(...dest)),numberInput("Количество","quantity",Math.max(1,p.qty-p.reserved_qty))];
  if(a!=="putaway")fields.push(textInput("Причина","reason"));
+ if(a==="block"&&p.reserved_qty>0){try{const al=await api("/api/stock/"+p.balance_id+"/allocations");if(version!==generation)return;
+   for(const z of al)fields.push(numberInput("Снять резерв "+z.number+" (до "+z.quantity+")","release_"+z.id,0,0));}
+   catch(e){msg(e.message,"error");return;}}
  f.append(fieldset(...fields),add($el("div","form-actions"),$el("button","primary","Провести")));
- f.onsubmit=e=>{e.preventDefault();const v=values(f);request(a,{balance_id:p.balance_id,target_location_id:Number(v.target_location_id),quantity:Number(v.quantity),...(v.reason?{reason:v.reason}:{})},f,render);};stage.replaceChildren(f);};
+ f.onsubmit=e=>{e.preventDefault();const v=values(f);const body={balance_id:p.balance_id,target_location_id:Number(v.target_location_id),quantity:Number(v.quantity),...(v.reason?{reason:v.reason}:{})};
+ if(a==="block")body.release_allocations=Object.entries(v).filter(([k,val])=>k.startsWith("release_")&&Number(val)>0).map(([k,val])=>({allocation_id:Number(k.slice(8)),quantity:Number(val)}));
+ request(a,body,f,render);};stage.replaceChildren(f);};
  picker.querySelector("select").onchange=build;build();
 }
 function values(form){return Object.fromEntries(new FormData(form));}
@@ -131,6 +136,7 @@ function renderDetail(x,right){
  if(k==="COUNT"){if(d.status==="DRAFT"&&permitted("dispatcher","supervisor"))ops.push("count_open");if(d.status==="OPEN"&&permitted("counter"))ops.push("count_record","count_add");if(d.status==="OPEN"&&permitted("supervisor"))ops.push("count_close","count_cancel");}
  }
  if(ops.length){const actionBox=$el("div","action-area"),picker=selectInput("Операция","action",ops.map(a=>[a,actions[a]])),stage=$el("div");actionBox.append(picker,stage);right.append(actionBox);let version=0;const change=async()=>{const id=++version;try{const f=await actionForm(picker.querySelector("select").value,x);if(id===version)stage.replaceChildren(f);}catch(e){msg(e.message,"error");}};picker.querySelector("select").onchange=change;change();}
+ if(x.reservation_history?.length)right.append($el("h3","","История резервов"),table(["Время","Товар / ячейка","Изменение"],x.reservation_history.map(z=>[dateStr(z.occurred_at),z.sku_code+" · "+z.location_code,z.delta>0?"+"+z.delta:z.delta])));
  if(x.events.length)right.append($el("h3","","История статусов"),table(["Время","Статус / причина"],x.events.map(z=>[dateStr(z.created_at),add($el("div"),status(z.after_status),$el("div","muted",z.reason))])));
 }
 async function actionForm(a,x){

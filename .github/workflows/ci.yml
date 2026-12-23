@@ -31,3 +31,26 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r requirements-dev.txt
       - run: python -m pytest -q
+      - run: python -m playwright install --with-deps chromium
+      - name: Seed and browser smoke
+        env:
+          STOCKFLOW_DATABASE_URL: postgresql://stockflow:stockflow_ci@127.0.0.1:5432/stockflow_test
+          STOCKFLOW_DEMO_PASSWORD: stockflow_ui_ci
+          STOCKFLOW_TEST_URL: http://127.0.0.1:8803/
+        run: |
+          python -m stockflow.migrate
+          python -m stockflow.seed
+          python -m uvicorn stockflow.app:create_app --factory --host 127.0.0.1 --port 8803 --no-access-log &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          for i in $(seq 1 30); do curl -fsS http://127.0.0.1:8803/healthz && break; sleep 1; done
+          curl -fsS http://127.0.0.1:8803/healthz
+          python scripts/browser_smoke.py
+      - name: Restore-check in isolated service database
+        env:
+          PG_CONTAINER: ${{ job.services.postgres.id }}
+        run: |
+          docker exec "$PG_CONTAINER" pg_dump -U stockflow -Fc stockflow_test > /tmp/stockflow-ci.dump
+          docker exec "$PG_CONTAINER" createdb -U stockflow stockflow_restore_check
+          docker exec -i "$PG_CONTAINER" pg_restore -U stockflow -d stockflow_restore_check < /tmp/stockflow-ci.dump
+          docker exec "$PG_CONTAINER" psql -U stockflow -d stockflow_restore_check -At -c "select (select count(*) from physical_discrepancy),(select count(*) from reservation_discrepancy),(select count(*) from allocation_discrepancy)" | grep -Fx '0|0|0'
