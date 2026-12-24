@@ -1,0 +1,3933 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "StockFlow API",
+    "version": "0.1.0"
+  },
+  "paths": {
+    "/healthz": {
+      "get": {
+        "summary": "Health",
+        "operationId": "health_healthz_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "summary": "Me",
+        "operationId": "me_api_me_get",
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Profile"
+                }
+              }
+            }
+          }
+        },
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ]
+      }
+    },
+    "/api/catalog": {
+      "get": {
+        "summary": "Catalog",
+        "operationId": "catalog_api_catalog_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Warehouse Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Catalog"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock": {
+      "get": {
+        "summary": "Stock",
+        "operationId": "stock_api_stock_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Warehouse Id"
+            }
+          },
+          {
+            "name": "search",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "default": "",
+              "title": "Search"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 200,
+              "minimum": 1,
+              "default": 100,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Stock_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/stock/{balance_id}/allocations": {
+      "get": {
+        "summary": "Balance Allocations",
+        "operationId": "balance_allocations_api_stock__balance_id__allocations_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "balance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Balance Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/BalanceAllocation"
+                  },
+                  "title": "Response Balance Allocations Api Stock  Balance Id  Allocations Get"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents": {
+      "get": {
+        "summary": "Documents",
+        "operationId": "documents_api_documents_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Warehouse Id"
+            }
+          },
+          {
+            "name": "kind",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Kind"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_DocumentListRow_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/documents/{document_id}": {
+      "get": {
+        "summary": "Detail",
+        "operationId": "detail_api_documents__document_id__get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "document_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Document Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Detail"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/journal": {
+      "get": {
+        "summary": "Journal",
+        "operationId": "journal_api_journal_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Warehouse Id"
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0,
+              "title": "Offset"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 100,
+              "minimum": 1,
+              "default": 50,
+              "title": "Limit"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Page_Journal_"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reconcile": {
+      "get": {
+        "summary": "Reconcile",
+        "operationId": "reconcile_api_reconcile_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Warehouse Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Reconcile"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/report": {
+      "get": {
+        "summary": "Report",
+        "operationId": "report_api_report_get",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "warehouse_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Warehouse Id"
+            }
+          },
+          {
+            "name": "sku_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "title": "Sku Id"
+            }
+          },
+          {
+            "name": "date_from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date From"
+            }
+          },
+          {
+            "name": "date_to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date",
+              "title": "Date To"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Report"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/create": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Create",
+        "operationId": "create",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/receive": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Receive",
+        "operationId": "receive",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Receipt"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/close_receipt": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Close Receipt",
+        "operationId": "close_receipt",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/putaway": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Putaway",
+        "operationId": "putaway",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Putaway"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/reserve": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Reserve",
+        "operationId": "reserve",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Document"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReserveResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/pick": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Pick",
+        "operationId": "pick",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pick"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/return": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Return",
+        "operationId": "return",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Pick"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PickResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/ship": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Ship",
+        "operationId": "ship",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Alloc"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/cancel": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Cancel",
+        "operationId": "cancel",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/move": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Move",
+        "operationId": "move",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Move"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/transfer_send": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Transfer Send",
+        "operationId": "transfer_send",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Alloc"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/transfer_receive": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Transfer Receive",
+        "operationId": "transfer_receive",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferReceive"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/transfer_loss": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Transfer Loss",
+        "operationId": "transfer_loss",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TransferLoss"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/count_open": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Count Open",
+        "operationId": "count_open",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountOpen"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/count_record": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Count Record",
+        "operationId": "count_record",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountRecord"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/count_add": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Count Add",
+        "operationId": "count_add",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountAdd"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CountResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/count_close": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Count Close",
+        "operationId": "count_close",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CountClose"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/count_cancel": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Count Cancel",
+        "operationId": "count_cancel",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DocReason"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Result"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/block": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Block",
+        "operationId": "block",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Block"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/commands/unblock": {
+      "post": {
+        "tags": [
+          "commands"
+        ],
+        "summary": "Unblock",
+        "operationId": "unblock",
+        "security": [
+          {
+            "HTTPBasic": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "title": "Idempotency-Key"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Block"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BalanceResult"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Нет авторизации"
+          },
+          "403": {
+            "description": "Нет прав"
+          },
+          "409": {
+            "description": "Бизнес-конфликт"
+          },
+          "503": {
+            "description": "Операция не подтверждена"
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "Alloc": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "allocation_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Allocation Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "allocation_id",
+          "quantity"
+        ],
+        "title": "Alloc"
+      },
+      "Allocation": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "document_line_id": {
+            "type": "integer",
+            "title": "Document Line Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          },
+          "location_kind": {
+            "type": "string",
+            "title": "Location Kind"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "lot_code": {
+            "type": "string",
+            "title": "Lot Code"
+          },
+          "balance_id": {
+            "type": "integer",
+            "title": "Balance Id"
+          },
+          "layer_id": {
+            "type": "integer",
+            "title": "Layer Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "document_line_id",
+          "quantity",
+          "location_code",
+          "location_kind",
+          "sku_code",
+          "lot_code",
+          "balance_id",
+          "layer_id"
+        ],
+        "title": "Allocation"
+      },
+      "BalanceAllocation": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "quantity",
+          "document_id",
+          "number"
+        ],
+        "title": "BalanceAllocation"
+      },
+      "BalanceResult": {
+        "properties": {
+          "balance_id": {
+            "type": "integer",
+            "title": "Balance Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "balance_id"
+        ],
+        "title": "BalanceResult"
+      },
+      "Block": {
+        "properties": {
+          "balance_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Balance Id"
+          },
+          "target_location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Target Location Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "release_allocations": {
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Release Allocations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "balance_id",
+          "target_location_id",
+          "quantity",
+          "reason"
+        ],
+        "title": "Block"
+      },
+      "Catalog": {
+        "properties": {
+          "warehouses": {
+            "items": {
+              "$ref": "#/components/schemas/Warehouse"
+            },
+            "type": "array",
+            "title": "Warehouses"
+          },
+          "locations": {
+            "items": {
+              "$ref": "#/components/schemas/Location"
+            },
+            "type": "array",
+            "title": "Locations"
+          },
+          "skus": {
+            "items": {
+              "$ref": "#/components/schemas/SKU"
+            },
+            "type": "array",
+            "title": "Skus"
+          }
+        },
+        "type": "object",
+        "required": [
+          "warehouses",
+          "locations",
+          "skus"
+        ],
+        "title": "Catalog"
+      },
+      "Conflict": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "balance_id": {
+            "type": "integer",
+            "title": "Balance Id"
+          },
+          "reserved_qty": {
+            "type": "integer",
+            "title": "Reserved Qty"
+          },
+          "counted_qty": {
+            "type": "integer",
+            "title": "Counted Qty"
+          },
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "quantity",
+          "balance_id",
+          "reserved_qty",
+          "counted_qty",
+          "document_id",
+          "number"
+        ],
+        "title": "Conflict"
+      },
+      "CountAdd": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Location Id"
+          },
+          "sku_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Sku Id"
+          },
+          "lot_code": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Lot Code"
+          },
+          "expiry_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry On"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "GOOD",
+              "BLOCKED"
+            ],
+            "title": "Condition",
+            "default": "GOOD"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "location_id",
+          "sku_id",
+          "lot_code",
+          "quantity"
+        ],
+        "title": "CountAdd"
+      },
+      "CountClose": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "release_allocations": {
+            "items": {
+              "$ref": "#/components/schemas/Release"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Release Allocations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "reason"
+        ],
+        "title": "CountClose"
+      },
+      "CountLine": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "counted_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted Qty"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "sku_name": {
+            "type": "string",
+            "title": "Sku Name"
+          },
+          "lot_code": {
+            "type": "string",
+            "title": "Lot Code"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "GOOD",
+              "BLOCKED"
+            ],
+            "title": "Condition"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "balance_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Balance Id"
+          },
+          "expected_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expected Qty"
+          },
+          "counted_by": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted By"
+          },
+          "counted_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Counted At"
+          },
+          "reserved_qty": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reserved Qty"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "counted_qty",
+          "sku_code",
+          "sku_name",
+          "lot_code",
+          "location_code",
+          "condition"
+        ],
+        "title": "CountLine"
+      },
+      "CountOpen": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "location_ids": {
+            "items": {
+              "type": "integer",
+              "maximum": 1000000000000.0,
+              "minimum": 1.0
+            },
+            "type": "array",
+            "maxItems": 100,
+            "minItems": 1,
+            "title": "Location Ids"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "location_ids"
+        ],
+        "title": "CountOpen"
+      },
+      "CountRecord": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "count_line_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Count Line Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 0.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "count_line_id",
+          "quantity"
+        ],
+        "title": "CountRecord"
+      },
+      "CountResult": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "count_line_id": {
+            "type": "integer",
+            "title": "Count Line Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "count_line_id"
+        ],
+        "title": "CountResult"
+      },
+      "Create": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "RECEIPT",
+              "ORDER",
+              "MOVE",
+              "TRANSFER",
+              "COUNT"
+            ],
+            "title": "Kind"
+          },
+          "warehouse_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Warehouse Id"
+          },
+          "target_warehouse_id": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "maximum": 1000000000000.0,
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Warehouse Id"
+          },
+          "number": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Number"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/Line"
+            },
+            "type": "array",
+            "maxItems": 100,
+            "title": "Lines"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "warehouse_id",
+          "number",
+          "lines"
+        ],
+        "title": "Create"
+      },
+      "Detail": {
+        "properties": {
+          "document": {
+            "$ref": "#/components/schemas/Doc"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/DetailLine"
+            },
+            "type": "array",
+            "title": "Lines"
+          },
+          "allocations": {
+            "items": {
+              "$ref": "#/components/schemas/Allocation"
+            },
+            "type": "array",
+            "title": "Allocations"
+          },
+          "count_lines": {
+            "items": {
+              "$ref": "#/components/schemas/CountLine"
+            },
+            "type": "array",
+            "title": "Count Lines"
+          },
+          "events": {
+            "items": {
+              "$ref": "#/components/schemas/Event"
+            },
+            "type": "array",
+            "title": "Events"
+          },
+          "transit": {
+            "items": {
+              "$ref": "#/components/schemas/Stock"
+            },
+            "type": "array",
+            "title": "Transit"
+          },
+          "count_conflicts": {
+            "items": {
+              "$ref": "#/components/schemas/Conflict"
+            },
+            "type": "array",
+            "title": "Count Conflicts"
+          },
+          "reservation_history": {
+            "items": {
+              "$ref": "#/components/schemas/ReservationHistory"
+            },
+            "type": "array",
+            "title": "Reservation History"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document",
+          "lines",
+          "allocations",
+          "count_lines",
+          "events",
+          "transit"
+        ],
+        "title": "Detail"
+      },
+      "DetailLine": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "line_no": {
+            "type": "integer",
+            "title": "Line No"
+          },
+          "sku_id": {
+            "type": "integer",
+            "title": "Sku Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "title": "Quantity"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "sku_name": {
+            "type": "string",
+            "title": "Sku Name"
+          },
+          "received": {
+            "type": "string",
+            "title": "Received"
+          },
+          "shipped": {
+            "type": "string",
+            "title": "Shipped"
+          },
+          "moved": {
+            "type": "string",
+            "title": "Moved"
+          },
+          "sent": {
+            "type": "string",
+            "title": "Sent"
+          },
+          "transfer_received": {
+            "type": "string",
+            "title": "Transfer Received"
+          },
+          "loss": {
+            "type": "string",
+            "title": "Loss"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "document_id",
+          "line_no",
+          "sku_id",
+          "quantity",
+          "sku_code",
+          "sku_name",
+          "received",
+          "shipped",
+          "moved",
+          "sent",
+          "transfer_received",
+          "loss"
+        ],
+        "title": "DetailLine"
+      },
+      "Doc": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "warehouse_id": {
+            "type": "integer",
+            "title": "Warehouse Id"
+          },
+          "target_warehouse_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Warehouse Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "warehouse_id",
+          "target_warehouse_id",
+          "status",
+          "created_by",
+          "created_at"
+        ],
+        "title": "Doc"
+      },
+      "DocReason": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "reason"
+        ],
+        "title": "DocReason"
+      },
+      "Document": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id"
+        ],
+        "title": "Document"
+      },
+      "DocumentListRow": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "number": {
+            "type": "string",
+            "title": "Number"
+          },
+          "warehouse_id": {
+            "type": "integer",
+            "title": "Warehouse Id"
+          },
+          "target_warehouse_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Warehouse Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "created_by": {
+            "type": "integer",
+            "title": "Created By"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          },
+          "source_code": {
+            "type": "string",
+            "title": "Source Code"
+          },
+          "target_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "number",
+          "warehouse_id",
+          "target_warehouse_id",
+          "status",
+          "created_by",
+          "created_at",
+          "source_code",
+          "target_code"
+        ],
+        "title": "DocumentListRow"
+      },
+      "Event": {
+        "properties": {
+          "before_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "DRAFT",
+                  "WAITING",
+                  "RESERVED",
+                  "PARTIAL",
+                  "OPEN",
+                  "IN_TRANSIT",
+                  "COMPLETED",
+                  "CANCELLED"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Before Status"
+          },
+          "after_status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "After Status"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Created At"
+          }
+        },
+        "type": "object",
+        "required": [
+          "before_status",
+          "after_status",
+          "reason",
+          "created_at"
+        ],
+        "title": "Event"
+      },
+      "Grant": {
+        "properties": {
+          "warehouse_id": {
+            "type": "integer",
+            "title": "Warehouse Id"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "warehouse_id",
+          "role",
+          "code",
+          "name"
+        ],
+        "title": "Grant"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "type": "array",
+            "title": "Detail"
+          }
+        },
+        "type": "object",
+        "title": "HTTPValidationError"
+      },
+      "Journal": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "reason": {
+            "type": "string",
+            "title": "Reason"
+          },
+          "executor": {
+            "type": "string",
+            "title": "Executor"
+          },
+          "delta": {
+            "type": "integer",
+            "title": "Delta"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "lot_code": {
+            "type": "string",
+            "title": "Lot Code"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "occurred_at",
+          "reason",
+          "executor",
+          "delta",
+          "location_code",
+          "sku_code",
+          "lot_code",
+          "document_id"
+        ],
+        "title": "Journal"
+      },
+      "Line": {
+        "properties": {
+          "sku_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Sku Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "sku_id",
+          "quantity"
+        ],
+        "title": "Line"
+      },
+      "Location": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "count_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Document Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "kind",
+          "count_document_id"
+        ],
+        "title": "Location"
+      },
+      "Move": {
+        "properties": {
+          "balance_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Balance Id"
+          },
+          "target_location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Target Location Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          },
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "line_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Line Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "balance_id",
+          "target_location_id",
+          "quantity",
+          "document_id",
+          "line_id"
+        ],
+        "title": "Move"
+      },
+      "Page_DocumentListRow_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/DocumentListRow"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "Page[DocumentListRow]"
+      },
+      "Page_Journal_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Journal"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "Page[Journal]"
+      },
+      "Page_Stock_": {
+        "properties": {
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/Stock"
+            },
+            "type": "array",
+            "title": "Items"
+          },
+          "has_more": {
+            "type": "boolean",
+            "title": "Has More"
+          }
+        },
+        "type": "object",
+        "required": [
+          "items",
+          "has_more"
+        ],
+        "title": "Page[Stock]"
+      },
+      "Pick": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "allocation_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Allocation Id"
+          },
+          "target_location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Target Location Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "allocation_id",
+          "target_location_id",
+          "quantity"
+        ],
+        "title": "Pick"
+      },
+      "PickResult": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "balance_id": {
+            "type": "integer",
+            "title": "Balance Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status",
+          "balance_id"
+        ],
+        "title": "PickResult"
+      },
+      "Profile": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "login": {
+            "type": "string",
+            "title": "Login"
+          },
+          "display_name": {
+            "type": "string",
+            "title": "Display Name"
+          },
+          "grants": {
+            "items": {
+              "$ref": "#/components/schemas/Grant"
+            },
+            "type": "array",
+            "title": "Grants"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "login",
+          "display_name",
+          "grants"
+        ],
+        "title": "Profile"
+      },
+      "Putaway": {
+        "properties": {
+          "balance_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Balance Id"
+          },
+          "target_location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Target Location Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "balance_id",
+          "target_location_id",
+          "quantity"
+        ],
+        "title": "Putaway"
+      },
+      "Receipt": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "line_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Line Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          },
+          "location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Location Id"
+          },
+          "lot_code": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Lot Code"
+          },
+          "expiry_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 10
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry On"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "GOOD",
+              "BLOCKED"
+            ],
+            "title": "Condition",
+            "default": "GOOD"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Reason",
+            "default": ""
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "line_id",
+          "quantity",
+          "location_id",
+          "lot_code"
+        ],
+        "title": "Receipt"
+      },
+      "Reconcile": {
+        "properties": {
+          "physical": {
+            "type": "integer",
+            "title": "Physical"
+          },
+          "reservation": {
+            "type": "integer",
+            "title": "Reservation"
+          },
+          "allocation": {
+            "type": "integer",
+            "title": "Allocation"
+          }
+        },
+        "type": "object",
+        "required": [
+          "physical",
+          "reservation",
+          "allocation"
+        ],
+        "title": "Reconcile"
+      },
+      "Release": {
+        "properties": {
+          "allocation_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Allocation Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "allocation_id",
+          "quantity"
+        ],
+        "title": "Release"
+      },
+      "Report": {
+        "properties": {
+          "receipt": {
+            "type": "string",
+            "title": "Receipt"
+          },
+          "shipment": {
+            "type": "string",
+            "title": "Shipment"
+          },
+          "transfer_in": {
+            "type": "string",
+            "title": "Transfer In"
+          },
+          "transfer_out": {
+            "type": "string",
+            "title": "Transfer Out"
+          },
+          "average_daily_on_hand": {
+            "type": "string",
+            "title": "Average Daily On Hand"
+          },
+          "closing_on_hand": {
+            "type": "string",
+            "title": "Closing On Hand"
+          }
+        },
+        "type": "object",
+        "required": [
+          "receipt",
+          "shipment",
+          "transfer_in",
+          "transfer_out",
+          "average_daily_on_hand",
+          "closing_on_hand"
+        ],
+        "title": "Report"
+      },
+      "ReservationHistory": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "occurred_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Occurred At"
+          },
+          "kind": {
+            "type": "string",
+            "title": "Kind"
+          },
+          "delta": {
+            "type": "integer",
+            "title": "Delta"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "occurred_at",
+          "kind",
+          "delta",
+          "sku_code",
+          "location_code"
+        ],
+        "title": "ReservationHistory"
+      },
+      "ReserveResult": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "reserved": {
+            "type": "boolean",
+            "title": "Reserved"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status",
+          "reserved"
+        ],
+        "title": "ReserveResult"
+      },
+      "Result": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status"
+        ],
+        "title": "Result"
+      },
+      "SKU": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "unit": {
+            "type": "string",
+            "title": "Unit"
+          },
+          "expiry_required": {
+            "type": "boolean",
+            "title": "Expiry Required"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name",
+          "unit",
+          "expiry_required"
+        ],
+        "title": "SKU"
+      },
+      "Stock": {
+        "properties": {
+          "balance_id": {
+            "type": "integer",
+            "title": "Balance Id"
+          },
+          "warehouse_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Warehouse Id"
+          },
+          "location_id": {
+            "type": "integer",
+            "title": "Location Id"
+          },
+          "location_code": {
+            "type": "string",
+            "title": "Location Code"
+          },
+          "location_kind": {
+            "type": "string",
+            "title": "Location Kind"
+          },
+          "count_document_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Count Document Id"
+          },
+          "sku_id": {
+            "type": "integer",
+            "title": "Sku Id"
+          },
+          "sku_code": {
+            "type": "string",
+            "title": "Sku Code"
+          },
+          "sku_name": {
+            "type": "string",
+            "title": "Sku Name"
+          },
+          "lot_id": {
+            "type": "integer",
+            "title": "Lot Id"
+          },
+          "lot_code": {
+            "type": "string",
+            "title": "Lot Code"
+          },
+          "expiry_on": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expiry On"
+          },
+          "layer_id": {
+            "type": "integer",
+            "title": "Layer Id"
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Received At"
+          },
+          "condition": {
+            "type": "string",
+            "enum": [
+              "GOOD",
+              "BLOCKED"
+            ],
+            "title": "Condition"
+          },
+          "qty": {
+            "type": "integer",
+            "title": "Qty"
+          },
+          "reserved_qty": {
+            "type": "integer",
+            "title": "Reserved Qty"
+          },
+          "on_hand": {
+            "type": "integer",
+            "title": "On Hand"
+          },
+          "in_transit": {
+            "type": "integer",
+            "title": "In Transit"
+          },
+          "blocked": {
+            "type": "integer",
+            "title": "Blocked"
+          },
+          "available": {
+            "type": "integer",
+            "title": "Available"
+          }
+        },
+        "type": "object",
+        "required": [
+          "balance_id",
+          "warehouse_id",
+          "location_id",
+          "location_code",
+          "location_kind",
+          "count_document_id",
+          "sku_id",
+          "sku_code",
+          "sku_name",
+          "lot_id",
+          "lot_code",
+          "expiry_on",
+          "layer_id",
+          "received_at",
+          "condition",
+          "qty",
+          "reserved_qty",
+          "on_hand",
+          "in_transit",
+          "blocked",
+          "available"
+        ],
+        "title": "Stock"
+      },
+      "TransferLoss": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          },
+          "reason": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Reason"
+          },
+          "balance_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Balance Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "document_id",
+          "reason",
+          "balance_id",
+          "quantity"
+        ],
+        "title": "TransferLoss"
+      },
+      "TransferReceive": {
+        "properties": {
+          "balance_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Balance Id"
+          },
+          "target_location_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Target Location Id"
+          },
+          "quantity": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Quantity"
+          },
+          "document_id": {
+            "type": "integer",
+            "maximum": 1000000000000.0,
+            "minimum": 1.0,
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "balance_id",
+          "target_location_id",
+          "quantity",
+          "document_id"
+        ],
+        "title": "TransferReceive"
+      },
+      "TransferResult": {
+        "properties": {
+          "document_id": {
+            "type": "integer",
+            "title": "Document Id"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "DRAFT",
+              "WAITING",
+              "RESERVED",
+              "PARTIAL",
+              "OPEN",
+              "IN_TRANSIT",
+              "COMPLETED",
+              "CANCELLED"
+            ],
+            "title": "Status"
+          },
+          "transit_balance_id": {
+            "type": "integer",
+            "title": "Transit Balance Id"
+          }
+        },
+        "type": "object",
+        "required": [
+          "document_id",
+          "status",
+          "transit_balance_id"
+        ],
+        "title": "TransferResult"
+      },
+      "ValidationError": {
+        "properties": {
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "type": "array",
+            "title": "Location"
+          },
+          "msg": {
+            "type": "string",
+            "title": "Message"
+          },
+          "type": {
+            "type": "string",
+            "title": "Error Type"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "ctx": {
+            "type": "object",
+            "title": "Context"
+          }
+        },
+        "type": "object",
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError"
+      },
+      "Warehouse": {
+        "properties": {
+          "id": {
+            "type": "integer",
+            "title": "Id"
+          },
+          "code": {
+            "type": "string",
+            "title": "Code"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          }
+        },
+        "type": "object",
+        "required": [
+          "id",
+          "code",
+          "name"
+        ],
+        "title": "Warehouse"
+      }
+    },
+    "securitySchemes": {
+      "HTTPBasic": {
+        "type": "http",
+        "scheme": "basic"
+      }
+    }
+  }
+}

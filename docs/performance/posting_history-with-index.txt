@@ -1,0 +1,15 @@
+Sort  (cost=43.69..43.71 rows=10 width=16) (actual time=0.008..0.009 rows=10 loops=1)
+  Sort Key: id
+  Sort Method: quicksort  Memory: 25kB
+  Buffers: shared hit=13
+  ->  Bitmap Heap Scan on stock_posting  (cost=4.50..43.52 rows=10 width=16) (actual time=0.004..0.007 rows=10 loops=1)
+        Recheck Cond: (balance_id = 55555)
+        Heap Blocks: exact=10
+        Buffers: shared hit=13
+        ->  Bitmap Index Scan on posting_balance_idx  (cost=0.00..4.50 rows=10 width=0) (actual time=0.002..0.002 rows=10 loops=1)
+              Index Cond: (balance_id = 55555)
+              Buffers: shared hit=3
+Planning:
+  Buffers: shared hit=1
+Planning Time: 0.017 ms
+Execution Time: 0.013 ms
